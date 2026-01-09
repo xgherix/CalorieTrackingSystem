@@ -1,31 +1,72 @@
 package com.ct.domain;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class HealthMonitoring {
-    private Integer monitorId;
-    private Integer userId;
-    private LocalDate date;
-    private String bloodPressure;
-    private Integer heartRate;
-    private String notes;
 
-    // Getters dhe Setters
-    public Integer getMonitorId() { return monitorId; }
-    public void setMonitorId(Integer monitorId) { this.monitorId = monitorId; }
+    private Integer monitorId; // DB-generated
+    private final int userId;
+    private final LocalDate date;
+    private final BloodPressure bloodPressure;
+    private final int heartRate;
+    private final String notes;
 
-    public Integer getUserId() { return userId; }
-    public void setUserId(Integer userId) { this.userId = userId; }
+    // ---------------- Constructor ----------------
 
-    public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
+    public HealthMonitoring(
+            int userId,
+            LocalDate date,
+            BloodPressure bloodPressure,
+            int heartRate,
+            String notes
+    ) {
+        if (userId <= 0) {
+            throw new IllegalArgumentException("Invalid userId");
+        }
+        this.userId = userId;
 
-    public String getBloodPressure() { return bloodPressure; }
-    public void setBloodPressure(String bloodPressure) { this.bloodPressure = bloodPressure; }
+        this.date = Objects.requireNonNull(date, "date cannot be null");
+        this.bloodPressure = Objects.requireNonNull(bloodPressure, "bloodPressure cannot be null");
 
-    public Integer getHeartRate() { return heartRate; }
-    public void setHeartRate(Integer heartRate) { this.heartRate = heartRate; }
+        if (heartRate < 30 || heartRate > 250) {
+            throw new IllegalArgumentException("Invalid heart rate");
+        }
+        this.heartRate = heartRate;
 
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
+        this.notes = notes; // optional
+    }
+
+    // ---------------- Getters ----------------
+
+    public Integer getMonitorId() {
+        return monitorId;
+    }
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public BloodPressure getBloodPressure() {
+        return bloodPressure;
+    }
+
+    public int getHeartRate() {
+        return heartRate;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    // ---------------- Package-private setter ----------------
+    // ONLY repository should set this
+
+    void setMonitorId(Integer monitorId) {
+        this.monitorId = monitorId;
+    }
 }

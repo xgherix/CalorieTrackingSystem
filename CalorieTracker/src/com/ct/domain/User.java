@@ -1,47 +1,151 @@
 package com.ct.domain;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class User {
-    private Integer userId;
-    private String username;
-    private String email;
-    private String passwordHash;
+
+    // ---------------- Fields ----------------
+
+    private Integer userId;              // DB-generated
+    private final String username;
+    private final String email;
+    private final String passwordHash;
+    private final LocalDate subscriptionDate;
+    private final Integer dailyCalorieLimit;
+    private UserRole role;            // USER, ADMIN, TRAINER, DOCTOR
+
+    // Optional / future extensions
     private Integer age;
     private Double weight;
     private Double height;
-    private LocalDate subscriptionDate;
-    private Integer dailyCalorieLimit;
-    private String role; // USER, ADMIN, TRAINER, DOCTOR
 
-    // Getters dhe Setters
-    public Integer getUserId() { return userId; }
-    public void setUserId(Integer userId) { this.userId = userId; }
+    // ---------------- Constructors ----------------
 
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
+    /**
+     * Constructor for USER registration
+     */
+    public User(
+            String username,
+            String email,
+            String passwordHash,
+            int dailyCalorieLimit
+    ) {
+        if (dailyCalorieLimit <= 0) {
+            throw new IllegalArgumentException("Daily calorie limit must be > 0");
+        }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+        this.username = Objects.requireNonNull(username, "username cannot be null");
+        this.email = Objects.requireNonNull(email, "email cannot be null");
+        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash cannot be null");
 
-    public String getPasswordHash() { return passwordHash; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+        this.subscriptionDate = LocalDate.now();
+        this.dailyCalorieLimit = dailyCalorieLimit;
+        this.role = UserRole.USER;
+    }
 
-    public Integer getAge() { return age; }
-    public void setAge(Integer age) { this.age = age; }
+    /**
+     * Constructor used by repository when loading from DB
+     */
+    User(
+            Integer userId,
+            String username,
+            String email,
+            String passwordHash,
+            LocalDate subscriptionDate,
+            Integer dailyCalorieLimit,
+            UserRole role,
+            Integer age,
+            Double weight,
+            Double height
+    ) {
+        this.userId = userId;
+        this.username = username;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.subscriptionDate = subscriptionDate;
+        this.dailyCalorieLimit = dailyCalorieLimit;
+        this.role = role;
+        this.age = age;
+        this.weight = weight;
+        this.height = height;
+    }
 
-    public Double getWeight() { return weight; }
-    public void setWeight(Double weight) { this.weight = weight; }
+    // ---------------- Getters ----------------
 
-    public Double getHeight() { return height; }
-    public void setHeight(Double height) { this.height = height; }
+    public Integer getUserId() {
+        return userId;
+    }
 
-    public LocalDate getSubscriptionDate() { return subscriptionDate; }
-    public void setSubscriptionDate(LocalDate subscriptionDate) { this.subscriptionDate = subscriptionDate; }
+    public String getUsername() {
+        return username;
+    }
 
-    public Integer getDailyCalorieLimit() { return dailyCalorieLimit; }
-    public void setDailyCalorieLimit(Integer dailyCalorieLimit) { this.dailyCalorieLimit = dailyCalorieLimit; }
+    public String getEmail() {
+        return email;
+    }
 
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public LocalDate getSubscriptionDate() {
+        return subscriptionDate;
+    }
+
+    public Integer getDailyCalorieLimit() {
+        return dailyCalorieLimit;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public Double getWeight() {
+        return weight;
+    }
+
+    public Double getHeight() {
+        return height;
+    }
+
+    // ---------------- Package-private setters ----------------
+    // ONLY repository should call these
+
+    void setUserId(Integer userId) {
+        this.userId = userId;
+    }
+
+    void setAge(Integer age) {
+        this.age = age;
+    }
+
+    void setWeight(Double weight) {
+        this.weight = weight;
+    }
+
+    void setHeight(Double height) {
+        this.height = height;
+    }
+    
+    void setRole(UserRole role) {
+        this.role = role;
+    }
+
+    // ---------------- Utility ----------------
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + userId +
+                ", username='" + username + '\'' +
+                ", email='" + email + '\'' +
+                ", role='" + role + '\'' +
+                ", subscriptionDate=" + subscriptionDate +
+                '}';
+    }
 }

@@ -1,31 +1,79 @@
 package com.ct.domain;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class FoodEntry {
-    private Integer entryId;
-    private Integer userId;
-    private LocalDate date;
-    private String productName;
-    private Integer calories;
-    private Double price;
 
-    // Getters dhe Setters
-    public Integer getEntryId() { return entryId; }
-    public void setEntryId(Integer entryId) { this.entryId = entryId; }
+    private Integer entryId; // DB-generated
+    private final int userId;
+    private final LocalDate date;
+    private final String productName;
+    private final int calories;
+    private final double price;
 
-    public Integer getUserId() { return userId; }
-    public void setUserId(Integer userId) { this.userId = userId; }
+    // ---------------- Constructor ----------------
 
-    public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
+    public FoodEntry(
+            int userId,
+            LocalDate date,
+            String productName,
+            int calories,
+            double price
+    ) {
+        if (userId <= 0) {
+            throw new IllegalArgumentException("Invalid userId");
+        }
+        this.userId = userId;
 
-    public String getProductName() { return productName; }
-    public void setProductName(String productName) { this.productName = productName; }
+        this.date = Objects.requireNonNull(date, "date cannot be null");
 
-    public Integer getCalories() { return calories; }
-    public void setCalories(Integer calories) { this.calories = calories; }
+        if (productName == null || productName.trim().isEmpty()) {
+            throw new IllegalArgumentException("productName cannot be empty");
+        }
+        this.productName = productName;
 
-    public Double getPrice() { return price; }
-    public void setPrice(Double price) { this.price = price; }
+        if (calories <= 0) {
+            throw new IllegalArgumentException("calories must be > 0");
+        }
+        this.calories = calories;
+
+        if (price < 0) {
+            throw new IllegalArgumentException("price must be >= 0");
+        }
+        this.price = price;
+    }
+
+    // ---------------- Getters ----------------
+
+    public Integer getEntryId() {
+        return entryId;
+    }
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public int getCalories() {
+        return calories;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    // ---------------- Package-private setter ----------------
+    // ONLY repository should call this
+
+    void setEntryId(Integer entryId) {
+        this.entryId = entryId;
+    }
 }

@@ -1,7 +1,7 @@
-package com.ct.servicetest;
+package com.ct.test;
 
 import com.ct.domain.FoodEntry;
-import com.ct.repository.FoodEntryRepository;
+import com.ct.domain.FoodEntryRepository;
 import com.ct.service.ReportService;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;

@@ -1,31 +1,74 @@
 package com.ct.domain;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class Exercise {
-    private Integer exerciseId;
-    private Integer userId;
-    private LocalDate date;
-    private String type;
-    private Integer durationMinutes;
-    private Integer caloriesBurned;
 
-    // Getters dhe Setters
-    public Integer getExerciseId() { return exerciseId; }
-    public void setExerciseId(Integer exerciseId) { this.exerciseId = exerciseId; }
+    private Integer exerciseId; // DB-generated
+    private final int userId;
+    private final LocalDate date;
+    private final ExerciseType type;
+    private final int durationMinutes;
+    private final int caloriesBurned;
 
-    public Integer getUserId() { return userId; }
-    public void setUserId(Integer userId) { this.userId = userId; }
+    // ---------------- Constructor ----------------
 
-    public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
+    public Exercise(
+            int userId,
+            LocalDate date,
+            ExerciseType type,
+            int durationMinutes,
+            int caloriesBurned
+    ) {
+        if (userId <= 0) {
+            throw new IllegalArgumentException("Invalid userId");
+        }
+        this.userId = userId;
+        this.date = Objects.requireNonNull(date, "date cannot be null");
+        this.type = Objects.requireNonNull(type, "type cannot be null");
 
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
+        if (durationMinutes <= 0) {
+            throw new IllegalArgumentException("durationMinutes must be > 0");
+        }
+        if (caloriesBurned <= 0) {
+            throw new IllegalArgumentException("caloriesBurned must be > 0");
+        }
 
-    public Integer getDurationMinutes() { return durationMinutes; }
-    public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
+        this.durationMinutes = durationMinutes;
+        this.caloriesBurned = caloriesBurned;
+    }
 
-    public Integer getCaloriesBurned() { return caloriesBurned; }
-    public void setCaloriesBurned(Integer caloriesBurned) { this.caloriesBurned = caloriesBurned; }
+    // ---------------- Getters ----------------
+
+    public Integer getExerciseId() {
+        return exerciseId;
+    }
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public ExerciseType getType() {
+        return type;
+    }
+
+    public int getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public int getCaloriesBurned() {
+        return caloriesBurned;
+    }
+
+    // ---------------- Package-private setter ----------------
+    // ONLY repository should call this
+
+    void setExerciseId(Integer exerciseId) {
+        this.exerciseId = exerciseId;
+    }
 }

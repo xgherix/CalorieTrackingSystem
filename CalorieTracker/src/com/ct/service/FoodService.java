@@ -1,13 +1,14 @@
 package com.ct.service;
 
 import com.ct.domain.FoodEntry;
+import com.ct.domain.FoodEntryRepository;
 import com.ct.domain.User;
-import com.ct.repository.FoodEntryRepository;
-import com.ct.repository.UserRepository;
+import com.ct.domain.UserRepository;
 
-import java.time.LocalDate;
+import java.sql.SQLException;
 
 public class FoodService {
+
     private final FoodEntryRepository foodRepo;
     private final UserRepository userRepo;
 
@@ -16,15 +17,36 @@ public class FoodService {
         this.userRepo = userRepo;
     }
 
-    public boolean addFoodEntry(FoodEntry e) throws Exception {
-        if (e.getCalories() == null || e.getCalories() <= 0)
-            throw new IllegalArgumentException("Kaloritë duhet të jenë > 0");
-        if (e.getDate() == null) e.setDate(LocalDate.now());
+    public AddFoodResult addFoodEntry(FoodEntry entry) {
 
-        foodRepo.insert(e);
+        try {
+            foodRepo.insert(entry);
 
-        User u = userRepo.findById(e.getUserId());
-        int totalToday = foodRepo.sumDailyCalories(e.getUserId(), e.getDate());
-        return totalToday > (u.getDailyCalorieLimit() == null ? 2500 : u.getDailyCalorieLimit());
+            User user = userRepo.findById(entry.getUserId());
+            if (user == null) {
+                throw new IllegalStateException("User not found for food entry");
+            }
+
+            int totalToday = foodRepo.sumDailyCalories(
+                    entry.getUserId(),
+                    entry.getDate()
+            );
+
+            int dailyLimit = user.getDailyCalorieLimit();
+            boolean exceeded = totalToday > dailyLimit;
+
+            return new AddFoodResult(totalToday, dailyLimit, exceeded);
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error while adding food entry", e);
+        }
     }
+
+    // ---------------- Result type ----------------
+
+    public record AddFoodResult(
+            int totalCaloriesToday,
+            int dailyLimit,
+            boolean limitExceeded
+    ) {}
 }
