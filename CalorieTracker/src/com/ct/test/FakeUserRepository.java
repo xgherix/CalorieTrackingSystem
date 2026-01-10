@@ -9,12 +9,12 @@ import java.util.Map;
 public class FakeUserRepository extends UserRepository {
 
     private final Map<String, User> usersByUsername = new HashMap<>();
-    private int idSequence = 1;
+    private int nextUserId = 1;
 
     @Override
-    public void insert(User u) {
-        u.setUserId(idSequence++);
-        usersByUsername.put(u.getUsername(), u);
+    public void insert(User user) {
+        user.setUserId(nextUserId++);
+        usersByUsername.put(user.getUsername(), user);
     }
 
     @Override
