@@ -4,14 +4,45 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public class DBConnection {
-    // URL e databaz�s (ndrysho sipas setup-it t�nd)
-    private static final String URL = "jdbc:mysql://localhost:3306/calorie_tracker?useSSL=false&serverTimezone=UTC";
-    private static final String USER = "root";       // vendos user-in e MySQL
-    private static final String PASSWORD = "Passw"; // vendos password-in e MySQL
+public final class DBConnection {
 
-    // Metode per te marre nje lidhje
-    public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+    private static final String URL;
+    private static final String USER;
+    private static final String PASSWORD;
+
+    static {
+        try {
+            // Explicit driver load (defensive)
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("MySQL JDBC Driver not found", e);
+        }
+
+        URL = getEnv("DB_URL",
+                "jdbc:mysql://localhost:3306/calorie_tracker?useSSL=false&serverTimezone=UTC");
+        USER = getEnv("DB_USER", "root");
+        PASSWORD = getEnv("DB_PASSWORD", "");
+    }
+
+    private DBConnection() {
+        // prevent instantiation
+    }
+
+    public static Connection getConnection() {
+        try {
+            return DriverManager.getConnection(URL, USER, PASSWORD);
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Failed to connect to database. URL=" + URL + ", USER=" + USER,
+                    e
+            );
+        }
+    }
+
+    // ---------------- Helper ----------------
+
+    private static String getEnv(String key, String defaultValue) {
+        String value = System.getenv(key);
+        return (value == null || value.isBlank()) ? defaultValue : value;
     }
 }
